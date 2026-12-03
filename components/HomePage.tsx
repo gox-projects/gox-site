@@ -88,10 +88,11 @@ const gxSample = [
   '',
   'import (',
   '  gxapp "github.com/robertpanvip/gox-core/runtime/app"',
+  '  gxscene "github.com/robertpanvip/gox-core/runtime/scene"',
   '  gxweb "github.com/gox-projects/gox-backend/web"',
   ')',
   '',
-  'func Counter() any {',
+  'func Counter() *gxscene.Instance {',
   '  sig count = 0',
   '  return <button onClick={() => count++}>',
   '    点击 {count} 次',
@@ -107,7 +108,7 @@ const gxSample = [
 
 const goSample = [
   '// 由 gox 转译生成，可读、可 go build',
-  'func Counter() any {',
+  'func Counter() *gxscene.Instance {',
   '  count := signal.New(0)',
   '  return gxscene.Render(gxscene.Template{',
   '    Ops: []gxscene.Op{',

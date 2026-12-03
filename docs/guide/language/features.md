@@ -62,12 +62,14 @@ Signal.effect(() => println(`count = ${count}`))
 组件 Props 用结构体声明，`sig` 字段表达响应式属性：
 
 ```go
+import gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+
 type CardProps struct {
   sig title string = "标题"
   width string = "200"
 }
 
-func Card(props CardProps) any {
+func Card(props CardProps) *gxscene.Instance {
   return <div class="card">{props.title}</div>
 }
 ```

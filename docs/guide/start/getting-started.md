@@ -39,10 +39,11 @@ package main
 
 import (
   gxapp "github.com/robertpanvip/gox-core/runtime/app"
+  gxscene "github.com/robertpanvip/gox-core/runtime/scene"
   gxweb "github.com/gox-projects/gox-backend/web"
 )
 
-func Counter() any {
+func Counter() *gxscene.Instance {
   sig count = 0
   return <button onClick={() => count++}>
     点击 {count} 次

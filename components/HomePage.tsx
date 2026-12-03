@@ -86,7 +86,10 @@ const features = [
 const gxSample = [
   'package main',
   '',
-  'import gxapp "github.com/robertpanvip/gox-core/runtime/app"',
+  'import (',
+  '  gxapp "github.com/robertpanvip/gox-core/runtime/app"',
+  '  gxweb "github.com/gox-projects/gox-backend/web"',
+  ')',
   '',
   'func Counter() any {',
   '  sig count = 0',
@@ -96,9 +99,9 @@ const gxSample = [
   '}',
   '',
   'func main() {',
-  '  app, _ := gxapp.open({ title: "Gox", width: 800 })',
-  '  defer app.close()',
-  '  app.render(() => <Counter/>)',
+  '  app := gxapp.use(gxweb.newBackend())',
+  '  app.render(() => <Counter/>, gxapp.WindowConfig{Title: "Gox", Width: 800})',
+  '  app.run()',
   '}',
 ].join('\n');
 

@@ -7,6 +7,7 @@ export default defineConfig({
   root: path.join(__dirname, 'docs'),
   lang: 'zh-CN',
   title: 'GoX',
+  base: '/gox-site/',
   description: 'GoX（.gx）— 编译到 Go 的薄语法层语言，可读、可调试、可 go build。',
   icon: '/gox-logo.svg',
   logo: '/gox-logo.svg',

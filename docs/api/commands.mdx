@@ -1,0 +1,58 @@
+# CLI 命令
+
+gox 是 GoX 的命令行工具，负责项目初始化、转译、运行与运行时升级。
+
+## 安装与升级
+
+```bash
+# 一键脚本（Linux / macOS，校验 SHA256）
+curl -fsSL https://raw.githubusercontent.com/robertpanvip/gox-core/main/scripts/install.sh | bash
+
+# Go 原生安装
+go install github.com/robertpanvip/gox-core/cmd/gox@latest
+
+# 升级项目自有运行时依赖
+gox mod upgrade vX.Y.Z
+```
+
+## gox init
+
+初始化一个新项目，生成 `go.mod`（声明自有运行时依赖 `github.com/robertpanvip/gox-core`）和最小 `main.gx`。
+
+```bash
+gox init myapp
+```
+
+第三方依赖照常 `go get`。
+
+## gox run
+
+转译 `.gx` 后直接 `go run`，产物放临时目录、不污染源码树。
+
+```bash
+gox run main.gx
+```
+
+## gox build
+
+转译 `.gx` 为等价的标准 Go 源码，产出双向 sourcemap。产物可直接 `go build`，且位于临时目录，不混入源码树。
+
+```bash
+gox build main.gx
+```
+
+## gox dist
+
+打包分发构建，产出可分发产物。
+
+```bash
+gox dist
+```
+
+## gox mod upgrade
+
+升级项目声明的自有运行时依赖版本。
+
+```bash
+gox mod upgrade vX.Y.Z
+```

@@ -1,0 +1,27 @@
+/* GoX 品牌主题色：青蓝渐变（与首页一致） */
+:root {
+  --rp-c-brand: #0891b2;
+  --rp-c-brand-dark: #06b6d4;
+  --rp-c-brand-darker: #0e7490;
+  --rp-c-brand-light: #22d3ee;
+  --rp-c-brand-lighter: #67e8f9;
+  --rp-c-brand-tint: rgba(8, 145, 178, 0.08);
+
+  --rp-home-hero-secondary-color: #0891b2;
+}
+
+html:not(.dark) {
+  --rp-home-background-bg:
+    radial-gradient(80% 60% at 100% 0%, rgba(34, 211, 238, 0.18) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(70% 70% at 50% 0%, rgba(99, 102, 241, 0.12) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(90% 70% at 0% 0%, rgba(8, 145, 178, 0.16) 0%, rgba(255, 255, 255, 0) 65%),
+    #fff;
+}
+
+html.dark {
+  --rp-home-background-bg:
+    radial-gradient(80% 60% at 100% 0%, rgba(34, 211, 238, 0.22) 0%, rgba(18, 18, 18, 0) 75%),
+    radial-gradient(70% 70% at 50% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(18, 18, 18, 0) 60%),
+    radial-gradient(90% 70% at 0% 0%, rgba(8, 145, 178, 0.18) 0%, rgba(18, 18, 18, 0) 65%),
+    #121212;
+}

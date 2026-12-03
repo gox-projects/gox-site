@@ -7,12 +7,16 @@ GoX 保留所有标准 Go 语法，在此之上增加语法糖。下表速览主
 | **pub 导出** | `pub func greet(){}` | `func Greet(){}`（引用处作用域感知还原） |
 | **枚举** | `pub enum color { red, green }` | `type Color int` + `const(ColorRed…)` + `String()`/`ParseColor()` |
 | **JSX** | `<div class="box">hi</div>` | `scene.Render(scene.Template{Ops:[…]})` opcode 模板 + getter |
-| **外部符号** | `http.NewRequest`、`URL` | 原样保留；小写形式 `http.newRequest` 机械还原 |
+| **可选属性** | `<div title?={expr}/>` | `scene.OpOptAttr`，值为空串/nil 时不写入该属性 |
+| **style 对象** | `style={{ fontSize: 12, hover: {...} }}` | `scene.Style{FontSize: "12", Hover: ...}`（key 驼峰，伪状态单词） |
+| **外部符号** | `http.NewRequest`、`URL` | 原样保留；小写形式 `http.newRequest` 机械还原（本地 GX 模块严格查 `pub`） |
 | **集合链式** | `xs.map(f).filter(g)` | `list.List[T].Map(f).Filter(g)`，切片按需提升 |
-| **is 类型守卫** | `if (x is float64) { … }` | `if v, ok := x.(float64); ok { x := v; … }` |
+| **is 类型守卫** | `if (x is float64) { … }` | `if v, ok := x.(float64); ok { x := v; … }`（支持前置 `&&` / `!` 取反） |
 | **联合类型** | `func f(v int \| string)` | `func f(v any)`（擦除为 any，配合 is 守卫窄化） |
 | **参数默认值** | `func f(x int = 5)` | 调用点补全 `f()` → `f(5)`（区分未传与零值） |
-| **Lambda** | `x => x+1` | `func(x int) int { return x+1 }` |
+| **返回类型推断** | `func add(x, y int) { return x+y }` | `func add(x, y int) int {...}`（从 return 推断；递归须显式；链式按调用图拓扑序推断） |
+| **错误传播** | `x := mayFail()?` | comma-ok 取错 + 提前 `return zero, err` |
+| **Lambda** | `x => x+1` | `func(x int) int { return x+1 }`（支持多行 body、一元 `!`、方法调用） |
 | **模板字符串** | `` `hi ${name}` `` | `"hi " + fmt.Sprint(name)`（自动 import fmt） |
 | **对象字面量** | `{ name: "x", age: 1 }` | `struct{ name string; age int }{...}` 或有期望类型时的具名字面量 |
 | **对象解构** | `{ name, age } := p` | `name := p.name; age := p.age`（逐字段校验） |
@@ -82,5 +86,20 @@ _ = <Card title="你好" width="320"/>
 
 - 普通值类型字段的默认值：≤5 个时在调用点内联，>5 个时集中到 `genD<Type>` 函数 + bitmask，避免重复膨胀。
 - `sig` 字段默认值在调用点内联 `Signal.New(...)`，不进 bitmask。
+- 预制控件库同样用强类型 props：`widgets.Button(ButtonProps{ Label: signal.New("确定"), Variant: signal.New("primary") })`；手工构造时勿漏 `sig` 字段（缺失会被补零值）。
+
+## 应用入口
+
+统一入口是「注入后端 → render 建树 → run 主循环」，三端同形：
+
+```go
+handle := app.use(web.NewBackend())   // 换后端只换这一行 import
+handle.render(() => <App/>, {title: "GoX", width: 800, height: 600})
+handle.run()
+```
+
+- 无外部后端依赖时可用 `app.HeadlessBackend()`，把场景树绘到 stdout，便于沙箱/CI 跑通。
+- `handle.render` 的 `cfg` 写裸对象字面量，编译器按方法签名补全为 `app.WindowConfig`；字段名小写自动转大写（`title`→`Title`）。
+- 旧入口 `app.open(cfg)` 仍兼容，新代码统一用 `app.use`。
 
 > 完整语言规范见 [gox-core 语言规范](https://github.com/robertpanvip/gox-core/blob/main/docs/language-spec.md)。

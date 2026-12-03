@@ -6,7 +6,7 @@ GoX 保留所有标准 Go 语法，在此之上增加语法糖。下表速览主
 |---|---|---|
 | **pub 导出** | `pub func greet(){}` | `func Greet(){}`（引用处作用域感知还原） |
 | **枚举** | `pub enum color { red, green }` | `type Color int` + `const(ColorRed…)` + `String()`/`ParseColor()` |
-| **JSX** | `<div class="box">hi</div>` | `gxscene.Render(gxscene.Template{Ops:[…]})` opcode 模板 + getter |
+| **JSX** | `<div class="box">hi</div>` | `scene.Render(scene.Template{Ops:[…]})` opcode 模板 + getter |
 | **外部符号** | `http.NewRequest`、`URL` | 原样保留；小写形式 `http.newRequest` 机械还原 |
 | **集合链式** | `xs.map(f).filter(g)` | `list.List[T].Map(f).Filter(g)`，切片按需提升 |
 | **is 类型守卫** | `if (x is float64) { … }` | `if v, ok := x.(float64); ok { x := v; … }` |
@@ -41,7 +41,7 @@ list := <For each={items} key={(x) => x.id}>
 ```
 
 - `if` / `else-if` / `else` 是编译期指令，不当 Props 传递。
-- `For` 编译为 `gxscene.OpFor` + `ForGetterOfSignal[T]`，元素类型从 `each` 自动推断。
+- `For` 编译为 `scene.OpFor` + `ForGetterOfSignal[T]`，元素类型从 `each` 自动推断。
 
 ## Signal 响应式
 
@@ -62,14 +62,14 @@ Signal.effect(() => println(`count = ${count}`))
 组件 Props 用结构体声明，`sig` 字段表达响应式属性：
 
 ```go
-import gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+import scene "github.com/robertpanvip/gox-core/runtime/scene"
 
 type CardProps struct {
   sig title string = "标题"
   width string = "200"
 }
 
-func Card(props CardProps) *gxscene.Instance {
+func Card(props CardProps) *scene.Instance {
   return <div class="card">{props.title}</div>
 }
 ```

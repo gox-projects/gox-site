@@ -10,7 +10,7 @@ GoX（源码后缀 `.gx`）是一门**以 Go 为基底**的语言：所有标准
 - **以 Go 为基底**：不另造类型系统和工具链，标准 Go 语法、标准库、`go get` 生态全部原样可用。
 - **产物不污染源码**：转译产物放在临时目录，最终由 Go 工具链编译，`.gx` 源码树保持干净。
 - **响应式 UI**：`sig` 声明式响应式 + 依赖追踪自动重绘，条件分支与 Keyed For 精细重建。
-- **多后端统一**：同一份 JSX 可渲染到 Web / Rust / GPUI 等后端，后端只依赖 `gxapp.Backend` 契约。
+- **多后端统一**：同一份 JSX 可渲染到 Web / Rust / GPUI 等后端，后端只依赖 `app.Backend` 契约。
 
 ## 书写约定
 
@@ -27,7 +27,7 @@ GoX 由三个仓库协作，需相邻放置，`go.mod` / `go.work` 用相对路�
 | [gox-backend](https://github.com/gox-projects/gox-backend) | Skia / Rust / Web / GPU 渲染后端实现 |
 | [gox-sample](https://github.com/robertpanvip/gox-sample) | 命令行工具与依赖后端的平台示例 |
 
-后端只依赖本仓的 `gxapp.Backend` 契约；想跑真实窗口示例请到 gox-sample 仓。
+后端只依赖本仓的 `app.Backend` 契约；想跑真实窗口示例请到 gox-sample 仓。
 
 ## 下一步
 

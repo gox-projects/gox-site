@@ -169,17 +169,37 @@ html.dark .gx-site {
 .gx-reveal-item { display: flex; }
 @media (prefers-reduced-motion: reduce) { .gx-reveal.is-in { animation: none; } }
 
+/* ---------- 跨端能力 ---------- */
+.gx-feature-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.gx-backend-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 34px; }
+.gx-backend {
+  display: flex; flex-direction: column; gap: 7px; padding: 20px;
+  background: var(--gxc-card); border: 1px solid var(--gxc-line); border-radius: 14px;
+  text-decoration: none; color: inherit; transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.gx-backend:hover { transform: translateY(-4px); border-color: rgba(6,182,212,.45); box-shadow: 0 14px 32px rgba(2,32,60,.09); }
+.gx-backend-name { font-size: 19px; font-weight: 800; color: var(--gxc-brand); }
+.gx-backend-desc { font-size: 13px; line-height: 1.6; color: var(--gxc-muted); min-height: 40px; }
+.gx-backend code { font-size: 11.5px; color: var(--gxc-ink2); background: var(--gxc-bg-alt); border: 1px solid var(--gxc-line); border-radius: 6px; padding: 5px 8px; word-break: break-all; }
+.gx-platform-note { text-align: center; margin-top: 32px; font-size: 14px; color: var(--gxc-muted); }
+.gx-platform-note a { color: var(--gxc-brand); margin: 0 8px; font-weight: 600; text-decoration: none; }
+.gx-platform-note a:hover { text-decoration: underline; }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   .gx-hero-inner { grid-template-columns: 1fr; gap: 40px; }
   .gx-hero { padding: 60px 0 68px; }
   .gx-feature-grid, .gx-repo-grid, .gx-steps { grid-template-columns: repeat(2, 1fr); }
+  .gx-feature-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .gx-backend-grid { grid-template-columns: repeat(2, 1fr); }
   .gx-compare { grid-template-columns: 1fr; gap: 18px; }
   .gx-compare-arrow { transform: rotate(90deg); }
 }
 @media (max-width: 600px) {
   .gx-wrap { width: min(100% - 32px, 1120px); }
   .gx-feature-grid, .gx-repo-grid, .gx-steps { grid-template-columns: 1fr; }
+  .gx-feature-grid-4 { grid-template-columns: 1fr; }
+  .gx-backend-grid { grid-template-columns: 1fr; }
   .gx-hero-meta { gap: 12px 18px; }
   .gx-footer-inner { flex-direction: column; text-align: center; }
 }

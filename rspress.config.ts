@@ -15,10 +15,11 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '指南', link: '/guide/start/introduction', activeMatch: '^/guide/' },
-      { text: '特性', link: '/#features' },
-      { text: '架构', link: '/#architecture' },
       { text: '快速开始', link: '/guide/start/getting-started' },
+      { text: '语言特性', link: '/guide/language/features', activeMatch: '^/guide/language/' },
+      { text: '桌面端', link: '/guide/desktop/backends', activeMatch: '^/guide/desktop/' },
+      { text: '架构', link: '/#architecture' },
+      { text: 'CLI', link: '/api/commands', activeMatch: '^/api/' },
     ],
     socialLinks: [
       { icon: 'github', mode: 'link', content: CORE_REPO },

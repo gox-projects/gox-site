@@ -1,8 +1,17 @@
 [
   {
-    "text": "指南",
-    "link": "/guide/start/introduction",
-    "activeMatch": "/guide/"
+    "text": "快速开始",
+    "link": "/guide/start/getting-started"
+  },
+  {
+    "text": "语言特性",
+    "link": "/guide/language/features",
+    "activeMatch": "/guide/language/"
+  },
+  {
+    "text": "桌面端",
+    "link": "/guide/desktop/backends",
+    "activeMatch": "/guide/desktop/"
   },
   {
     "text": "CLI",

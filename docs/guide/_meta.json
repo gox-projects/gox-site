@@ -8,5 +8,10 @@
     "type": "dir-section-header",
     "name": "language",
     "label": "语言"
+  },
+  {
+    "type": "dir-section-header",
+    "name": "desktop",
+    "label": "桌面端"
   }
 ]

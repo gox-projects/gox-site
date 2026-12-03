@@ -123,6 +123,21 @@ const goSample = [
   '}',
 ].join('\n');
 
+// 跨端能力：一份场景树，四套后端；桌面端能力以代码为准。
+const backends = [
+  { name: 'Web', mod: 'gox-backend/web', desc: '浏览器 · DOM + Canvas / WASM', ctor: 'web.NewBackend()' },
+  { name: 'Skia', mod: 'gox-backend/skia', desc: '桌面原生窗口 · Skia 绘制', ctor: 'skia.NewBackend()' },
+  { name: 'Rust', mod: 'gox-backend/rust/go', desc: 'Rust 原生运行时 · 含 Android', ctor: 'rustbackend.NewBackend()' },
+  { name: 'GPUI', mod: 'gox-backend-gpui/go', desc: 'GPUI 原生 · GPU 渲染', ctor: 'gpubackend.NewBackend()' },
+];
+
+const desktopCaps = [
+  { icon: 'layers', title: '多后端统一', desc: '一份 JSX 场景树，换一行 import 切换 Web / Skia / Rust / GPUI，后端只依赖 app.Backend 契约。' },
+  { icon: 'box', title: '预制组件库', desc: 'Button / Input / Select / Table / Editor / FilePicker 等几十个苹果主题组件，四端一致渲染。' },
+  { icon: 'pulse', title: '中文 IME 输入', desc: '组合输入回传与组字态显示，自绘编辑器与输入框均可流畅输入中文。' },
+  { icon: 'bolt', title: '桌面原生能力', desc: '高 DPI 缩放、高刷帧循环、原生文件对话框、多窗口，以及 DEV 源码热更新。' },
+];
+
 const repos = [
   { name: 'gox-core', org: '语言核心', desc: '编译器、LSP、运行时与预制控件库。纯语言核心，对渲染后端零编译依赖。', url: CORE_REPO, tag: 'Compiler' },
   { name: 'gox-backend', org: '渲染后端', desc: 'Skia / Rust / Web / GPU 渲染后端实现，只依赖 app.Backend 契约。', url: `${REPO}/gox-backend`, tag: 'Backend' },
@@ -231,6 +246,48 @@ export default function HomePage() {
                 <div className="gx-compare-tag gx-compare-tag-go">生成 GO</div>
                 <CodeBlock code={goSample} lang="go" label="counter.go" />
               </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============ 跨端能力 ============ */}
+      <section className="gx-section" id="crossplatform">
+        <div className="gx-wrap">
+          <Reveal>
+            <div className="gx-head">
+              <span className="gx-eyebrow">DESKTOP &amp; BEYOND</span>
+              <h2 className="gx-h2">不止是语言，<span className="gx-grad">是完整的桌面框架</span></h2>
+              <p className="gx-lead">一份场景树渲染到四种宿主，组件库、中文输入、DPI、多窗口与热更新开箱即用。</p>
+            </div>
+          </Reveal>
+          <div className="gx-feature-grid gx-feature-grid-4">
+            {desktopCaps.map((c, i) => (
+              <Reveal key={c.title} className="gx-reveal-item">
+                <div className="gx-feature" style={{ transitionDelay: `${i * 60}ms` }}>
+                  <div className="gx-feature-icon"><Icon name={c.icon} /></div>
+                  <h3>{c.title}</h3>
+                  <p>{c.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div className="gx-backend-grid">
+              {backends.map((b) => (
+                <a key={b.name} className="gx-backend" href={`${REPO}/${b.mod.split('/').slice(0, 2).join('/')}`} target="_blank" rel="noreferrer">
+                  <span className="gx-backend-name">{b.name}</span>
+                  <span className="gx-backend-desc">{b.desc}</span>
+                  <code>{b.ctor}</code>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="gx-platform-note">
+              想看完整能力？阅读<a href={doc('/guide/desktop/backends')}>后端矩阵</a> ·
+              <a href={doc('/guide/desktop/widgets')}>组件库</a> ·
+              <a href={doc('/guide/desktop/platform')}>桌面平台能力</a>
             </div>
           </Reveal>
         </div>

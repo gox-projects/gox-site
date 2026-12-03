@@ -35,18 +35,19 @@ gox run main.gx
 
 ## gox build
 
-转译 `.gx` 为等价的标准 Go 源码，产出双向 sourcemap。产物可直接 `go build`，且位于临时目录，不混入源码树。
+转译 `.gx` 为等价的标准 Go 源码，产出双向 sourcemap。产物可直接 `go build`。默认在源码旁生成同名 `.go`（如 `main.gx.go`），可用 `-o` 指定输出路径——与 `gox run`（产物走临时目录）不同。
 
 ```bash
-gox build main.gx
+gox build main.gx              # 生成 main.gx.go
+gox build main.gx -o out.go    # 指定输出路径
 ```
 
 ## gox dist
 
-打包分发构建，产出可分发产物。
+打包分发构建：把整个 GX 项目转译并与手写 `.go` 依赖、`go.mod` 一起镜像到 `-out` 目录，`-out` 为必填参数。
 
 ```bash
-gox dist
+gox dist . -out ./dist
 ```
 
 ## gox mod upgrade

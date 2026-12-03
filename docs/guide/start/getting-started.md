@@ -72,11 +72,11 @@ func main() {
 转译器生成等价的标准 Go 代码，可直接 `go build`：
 
 ```bash
-gox build main.gx      # 转译为 .go，产物在临时目录
-gox run main.gx        # 转译 + go run
+gox build main.gx      # 转译为 main.gx.go，产物生成在源码旁
+gox run main.gx        # 转译 + go run，产物走临时目录
 ```
 
-生成的 `.go` 不混入源码树，双向 sourcemap 让错误精准回溯到 `.gx`。
+`gox build` 默认在当前源码旁生成同名 `.go`（如 `main.gx.go`），可用 `-o out.go` 指定输出路径；`gox run` 则把产物放临时目录、不污染源码树。双向 sourcemap 让错误精准回溯到 `.gx`。
 
 ## 下一步
 

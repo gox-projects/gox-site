@@ -86,10 +86,7 @@ const features = [
 const gxSample = [
   'package main',
   '',
-  'import (',
-  '  gxscene "github.com/robertpanvip/gox-core/runtime/scene"',
-  '  "github.com/robertpanvip/gox-core/runtime/signal"',
-  ')',
+  'import gxapp "github.com/robertpanvip/gox-core/runtime/app"',
   '',
   'func Counter() any {',
   '  sig count = 0',
@@ -99,8 +96,9 @@ const gxSample = [
   '}',
   '',
   'func main() {',
-  '  view := <Counter/>',
-  '  view.BindReactive(signal.Effect)',
+  '  app, _ := gxapp.open({ title: "Gox", width: 800 })',
+  '  defer app.close()',
+  '  app.render(() => <Counter/>)',
   '}',
 ].join('\n');
 

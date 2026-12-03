@@ -37,10 +37,7 @@ gox run main.gx
 ```go
 package main
 
-import (
-  gxscene "github.com/robertpanvip/gox-core/runtime/scene"
-  "github.com/robertpanvip/gox-core/runtime/signal"
-)
+import gxapp "github.com/robertpanvip/gox-core/runtime/app"
 
 func Counter() any {
   sig count = 0
@@ -50,12 +47,15 @@ func Counter() any {
 }
 
 func main() {
-  view := <Counter/>
-  view.BindReactive(signal.Effect)
+  app, _ := gxapp.open({ title: "Gox", width: 800 })
+  defer app.close()
+  app.render(() => <Counter/>)
 }
 ```
 
-`sig count = 0` 声明一个响应式信号；`count++` 更新它，`count` 读取它（读写都写普通变量形式，编译器自动补全信号调用）。JSX 里 `{count}` 把信号作为动态子节点插值。点击按钮触发重绘，只有文本节点被更新。
+`sig count = 0` 声明一个响应式信号；`count++` 更新它，`count` 读取它（读写都写普通变量形式，编译器自动补全信号调用）。JSX 里 `{count}` 把信号作为动态子节点插值。
+
+`gxapp.open` 打开窗口外壳，`app.render(() => <Counter/>)` 收「建树函数」而非已建好的树——它在根 Owner 下建树并自动接线响应式，无需手动绑定，sig 变化即精确更新场景树。源码里一律写小写（`gxapp.open`、`app.render`），编译器按 import 来源还原为真实大小写。
 
 ## 编译产物
 

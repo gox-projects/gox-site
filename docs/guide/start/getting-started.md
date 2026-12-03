@@ -50,8 +50,8 @@ func Counter() any {
 }
 
 func main() {
-  app := gxapp.use(gxweb.newBackend())
-  app.render(() => <Counter/>, gxapp.WindowConfig{Title: "Gox", Width: 800})
+  app := gxapp.use(gxweb.NewBackend())
+  app.render(() => <Counter/>, {title: "Gox", width: 800})
   app.run()
 }
 ```
@@ -60,11 +60,11 @@ func main() {
 
 三行入口是各后端统一的装配形态：
 
-- `gxapp.use(gxweb.newBackend())` 注入后端（web / rust / gpui 实现同一 `Backend` 接口，换一行 import 即可切换），返回 handle。
+- `gxapp.use(gxweb.NewBackend())` 注入后端（web / rust / gpui 实现同一 `Backend` 接口，换一行 import 即可切换），返回 handle。
 - `app.render(() => <Counter/>, cfg)` 收「建树函数」而非已建好的树——在根 Owner 下建树并自动接线响应式，无需手动绑定，sig 变化即精确更新场景树。
 - `app.run()` 启动宿主主循环。
 
-源码里函数/方法名写小写（`use`、`newBackend`、`render`、`run`），编译器按 import 来源还原为真实大小写；结构体字面量（`gxapp.WindowConfig{...}`）按 Go 真实拼写书写。
+源码里函数/方法名写小写（`use`、`render`、`run`）时编译器按 import 来源还原真实大小写；构造函数写大写（`gxweb.NewBackend()`）则原样保留。窗口配置 `{title: "Gox", width: 800}` 写裸对象字面量——编译器按 `render` 的参数期望类型自动补全为 `gxapp.WindowConfig{Title: "Gox", Width: 800}`，字段名同步转大写。
 
 ## 编译产物
 

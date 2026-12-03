@@ -99,8 +99,8 @@ const gxSample = [
   '}',
   '',
   'func main() {',
-  '  app := gxapp.use(gxweb.newBackend())',
-  '  app.render(() => <Counter/>, gxapp.WindowConfig{Title: "Gox", Width: 800})',
+  '  app := gxapp.use(gxweb.NewBackend())',
+  '  app.render(() => <Counter/>, {title: "Gox", width: 800})',
   '  app.run()',
   '}',
 ].join('\n');

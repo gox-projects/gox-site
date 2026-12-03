@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { withBase } from '@rspress/core/runtime';
 import './home.css';
 
 const REPO = 'https://github.com/gox-projects';
 const CORE_REPO = 'https://github.com/robertpanvip/gox-core';
+// 站内跳转统一经 withBase，自动适配部署 base（如 GitHub Pages 子路径）。
+const doc = (p: string) => withBase(p);
 
 /* ---------------- 代码高亮（轻量，无第三方依赖） ---------------- */
 function highlight(code: string): React.ReactNode[] {
@@ -156,7 +159,7 @@ export default function HomePage() {
               在此之上增加 JSX、Signal 响应式、集合链式等语法糖，转译为<strong>等价、可读、可 go build</strong> 的标准 Go 源码。
             </p>
             <div className="gx-hero-actions">
-              <a className="gx-btn gx-btn-primary" href="/guide/start/getting-started">
+              <a className="gx-btn gx-btn-primary" href={doc('/guide/start/getting-started')}>
                 快速开始 <Icon name="arrow" />
               </a>
               <a className="gx-btn gx-btn-ghost" href={CORE_REPO} target="_blank" rel="noreferrer">
@@ -288,7 +291,7 @@ export default function HomePage() {
             <h2 className="gx-h2">准备好用 Go 写 UI 了吗？</h2>
             <p className="gx-lead">从快速开始指南出发，几分钟写出你的第一个响应式组件。</p>
             <div className="gx-hero-actions">
-              <a className="gx-btn gx-btn-primary" href="/guide/start/getting-started">
+              <a className="gx-btn gx-btn-primary" href={doc('/guide/start/getting-started')}>
                 阅读文档 <Icon name="arrow" />
               </a>
               <a className="gx-btn gx-btn-ghost" href={`${REPO}`} target="_blank" rel="noreferrer">
@@ -304,7 +307,7 @@ export default function HomePage() {
           <span>© {new Date().getFullYear()} GoX · 编译到 Go 的薄语法层语言</span>
           <span className="gx-footer-links">
             <a href={CORE_REPO} target="_blank" rel="noreferrer">GitHub</a>
-            <a href="/guide/start/introduction">文档</a>
+            <a href={doc('/guide/start/introduction')}>文档</a>
           </span>
         </div>
       </footer>

@@ -7,6 +7,7 @@ export default defineConfig({
   root: path.join(__dirname, 'docs'),
   lang: 'zh-CN',
   title: 'GoX',
+  // 部署基础路径（GitHub Pages 子路径）；站内跳转经 withBase 自动适配。
   base: '/gox-site/',
   description: 'GoX（.gx）— 编译到 Go 的薄语法层语言，可读、可调试、可 go build。',
   icon: '/gox-logo.svg',

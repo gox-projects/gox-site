@@ -23,15 +23,19 @@ GoX 保留所有标准 Go 语法，在此之上增加语法糖。下表速览主
 JSX 内支持条件与 keyed 列表，编译为细粒度 opcode：
 
 ```go
-// 条件分支：切换时只重建该区域
-if cond { <A/> } else { <B/> }
+// 条件分支写在 JSX children 内：切换时只重建该区域
+view := <div>
+  if visible { <Loading/> } else { <Content/> }
+</div>
 
-// 属性指令形式
-<A if={cond}/>
-<B else/>
+// 等价的属性指令形式（连续兄弟构成一条链）
+view2 := <>
+  <Loading if={visible}/>
+  <Content else/>
+</>
 
 // Keyed 列表：按 key 复用节点，每元素独立 Owner
-<For each={items} key={(x) => x.id}>
+list := <For each={items} key={(x) => x.id}>
   {(item) => <Item data={item}/>}
 </For>
 ```
@@ -42,15 +46,14 @@ if cond { <A/> } else { <B/> }
 ## Signal 响应式
 
 ```go
-sig count = 0              // 声明响应式信号
-sig doubled = count() * 2  // 派生（computed）
+sig count = 0                            // 声明响应式信号
+let doubled = Signal.computed(() => count * 2)  // 派生（只读信号）
 
-Signal.effect(() => {
-  println(`count = ${count()}`)
-})
+Signal.effect(() => println(`count = ${count}`))
 ```
 
-- `sig` 声明降级为 `Signal.New(...)`，读写自动补 `()`。
+- `sig` 声明降级为 `Signal.New(...)`；读写都写普通变量形式（`count * 2`、`count = 5`），编译器自动补 `()`。
+- 派生信号用 `let d = Signal.computed(() => expr)`；`let` 即短声明，无新语义。
 - 缺失的 `sig` 字段由编译器按初始值补零值，运行时不会 nil panic。
 - `Signal` 是保留标识符，勿用作变量名。
 
@@ -64,9 +67,15 @@ type CardProps struct {
   width string = "200"
 }
 
-func Card(props CardProps) {
-  <div class="card">{props.title}</div>
+func Card(props CardProps) any {
+  return <div class="card">{props.title}</div>
 }
+```
+
+调用点直接传入结构体，缺失的字段由编译器补全：
+
+```go
+_ = <Card title="你好" width="320"/>
 ```
 
 - 普通值类型字段的默认值：≤5 个时在调用点内联，>5 个时集中到 `genD<Type>` 函数 + bitmask，避免重复膨胀。

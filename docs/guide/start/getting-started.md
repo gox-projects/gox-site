@@ -37,22 +37,25 @@ gox run main.gx
 ```go
 package main
 
-import gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+import (
+  gxscene "github.com/robertpanvip/gox-core/runtime/scene"
+  "github.com/robertpanvip/gox-core/runtime/signal"
+)
 
-sig count = 0
-
-func Counter() {
-  <button onClick={() => count++}>
-    `点击 {count()}`
+func Counter() any {
+  sig count = 0
+  return <button onClick={() => count++}>
+    点击 {count} 次
   </button>
 }
 
 func main() {
-  app.render(() => <Counter/>)
+  view := <Counter/>
+  view.BindReactive(signal.Effect)
 }
 ```
 
-`sig count = 0` 声明一个响应式信号；`count++` 更新它，`count()` 读取它。点击按钮触发重绘，只有文本节点被更新。
+`sig count = 0` 声明一个响应式信号；`count++` 更新它，`count` 读取它（读写都写普通变量形式，编译器自动补全信号调用）。JSX 里 `{count}` 把信号作为动态子节点插值。点击按钮触发重绘，只有文本节点被更新。
 
 ## 编译产物
 

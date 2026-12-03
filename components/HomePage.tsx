@@ -101,9 +101,9 @@ const gxSample = [
   '',
   'func main() {',
   '  handle := app.use(web.NewBackend())',
-  '  win, err := handle.render(() => <Counter/>, {title: "Gox", width: 800})',
+  '  app, err := handle.render(() => <Counter/>, {title: "Gox", width: 800})',
   '  if err != nil { panic(err) }',
-  '  win.run()',
+  '  app.run()',
   '}',
 ].join('\n');
 

@@ -2,6 +2,35 @@
 
 GoX 不只是语言转译层——它面向真实桌面应用，处理 DPI、高刷、中文输入、文件对话框、热更新与跨平台打包这些"脏活"。这些能力分散在核心运行时与各后端实现里，这里汇总索引。
 
+## 统一平台能力入口（platform 包）
+
+桌面端与 OS 打交道的能力（剪贴板、对话框、通知、托盘等）统一收敛到 `gox-core/platform`，业务只需 import 一个包：
+
+```go
+import "github.com/robertpanvip/gox-core/platform"
+
+platform.Clipboard.SetText("hello")
+platform.Notify.Send(platform.Notification{Title: "完成", Body: "文件已保存"})
+platform.Shell.OpenURL("https://example.com")
+
+paths, err := platform.Dialog.OpenFile(platform.OpenOptions{Title: "打开", Multiple: true})
+if errors.Is(err, platform.ErrUnsupported) {
+    // 当前后端不支持，走降级路径
+}
+```
+
+已提供 13 项管理者：
+
+| 分组 | 能力 |
+|---|---|
+| 基础 | `Clipboard`（文本/图片/HTML）、`Dialog`（打开/保存/消息）、`Notify`、`Shell`、`WindowCtl`（标题/尺寸/位置/最大化/全屏）、`Env`（OS/arch/语言/暗色模式） |
+| 体验 | `Shortcut`（全局快捷键）、`Tray`（托盘）、`Menu`（应用菜单/右键菜单）、`Screen`（多显示器/DPI）、`Autostart`（开机自启）、`State`（窗口状态持久化） |
+| 更新 | `Updater`（检查/下载/安装，清单由 `GX_UPDATE_URL` 注入） |
+
+设计上采用**契约 + 注册**：`gox-core` 只定义接口、零 cgo，各后端装配层实现并注册；未注册时返回 `ErrUnsupported` 安全降级，Web / 移动端 / headless 无需改动即可编译运行。Rust 桌面后端已全部实现，其它后端可用同一契约接入。
+
+完整 API、平台差异与注册自定义实现见 [`gox-core/docs/PLATFORM.md`](https://github.com/robertpanvip/gox-core/blob/main/docs/PLATFORM.md)。
+
 ## 高 DPI 与高刷
 
 桌面后端按平台实际 DPI 缩放坐标与字体，避免高分屏模糊；渲染循环按显示器刷新率驱动，支持高刷屏。
@@ -30,6 +59,8 @@ skia.RegisterFileDialog()  // 或 rustbackend 的实现
 ```
 
 `skia.NewNativeFileDialog()` 在 Windows 用 PowerShell 调 `.NET OpenFileDialog`，macOS / Linux 各有对应实现，Web 后端用浏览器原生文件选择。组件侧 `widgets.FileOptions` 描述过滤规则与多选模式。
+
+> 新的统一入口是 `platform.Dialog.OpenFile(...)`（`platform.OpenOptions`），后端统一注册到该契约；`widgets.FilePicker` 是组件层的历史封装，两者底层共用同一套原生实现。
 
 ## DEV 热更新
 

@@ -86,7 +86,7 @@ _ = <Card title="你好" width="320"/>
 
 - 普通值类型字段的默认值：≤5 个时在调用点内联，>5 个时集中到 `genD<Type>` 函数 + bitmask，避免重复膨胀。
 - `sig` 字段默认值在调用点内联 `Signal.New(...)`，不进 bitmask。
-- 预制控件库同样用强类型 props：`widgets.Button(ButtonProps{ Label: signal.New("确定"), Variant: signal.New("primary") })`；手工构造时勿漏 `sig` 字段（缺失会被补零值）。
+- 预制控件库使用强类型 Props（如 `widgets.ButtonProps`），字段类型为 `signal.Signal[T]`。当前 `.gx` 直接构造这些 Props 尚有限制，详见[组件库](/guide/desktop/widgets)。
 
 ## 应用入口
 
@@ -94,12 +94,15 @@ _ = <Card title="你好" width="320"/>
 
 ```go
 handle := app.use(web.NewBackend())   // 换后端只换这一行 import
-handle.render(() => <App/>, {title: "GoX", width: 800, height: 600})
-handle.run()
+_, err := handle.render(() => <App/>, app.WindowConfig{Title: "GoX", Width: 800, Height: 600})
+if err != nil { panic(err) }
+if err := handle.run(); err != nil { panic(err) }
 ```
 
 - 无外部后端依赖时可用 `app.HeadlessBackend()`，把场景树绘到 stdout，便于沙箱/CI 跑通。
-- `handle.render` 的 `cfg` 写裸对象字面量，编译器按方法签名补全为 `app.WindowConfig`；字段名小写自动转大写（`title`→`Title`）。
+- `handle.render` 的 `cfg` 显式使用 `app.WindowConfig`；窗口配置的裸对象自动补全尚未实现。
+- 主循环使用 `handle.run()`，由 Host 轮询事件与调度绘制；不要用 `app.run()` 启动当前后端。
 - 旧入口 `app.open(cfg)` 仍兼容，新代码统一用 `app.use`。
+- JSX 组件签名使用 `func Name(props scene.Props) *scene.Instance`；Signal 更新写 `n = n + 1`，不要写 `n++`。
 
 > 完整语言规范见 [gox-core 语言规范](https://github.com/robertpanvip/gox-core/blob/main/docs/language-spec.md)。

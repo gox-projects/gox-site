@@ -14,7 +14,7 @@ type Backend interface {
 ```
 
 - `Name()` 返回后端标识，用于故障归因与调试输出。
-- `NewWindow(cfg)` 为每扇窗口创建独立 `Window` 实例（事件循环 / 渲染上下文各自分配），Host 依次调用 `Open → Draw → Run → Close`。
+- `NewWindow(cfg)` 为每扇窗口创建独立 `Window` 实例（事件循环 / 渲染上下文各自分配）。Host 负责 `Open` 和关闭；当前 Host 主循环轮询窗口事件并调度绘制，窗口自驱 `Run()` 不再是应用启动入口。
 
 进程级能力（字体预热、协议握手等）通过**可选接口** `BackendInitializer` 按需实现，Host 装配时探测，不强制空实现。依赖方向严格单向：**后端 → 核心**，核心永不反向依赖后端。
 
@@ -45,23 +45,35 @@ import (
     // gpui    "github.com/gox-projects/gox-backend-gpui/go"
 )
 
-func View() *scene.Instance {
+func View(props scene.Props) *scene.Instance {
     return <button onClick={() => println("hi")}>点击</button>
 }
 
 func main() {
     handle := app.use(web.NewBackend())   // 换这里：skia.NewBackend() / rustbackend.NewBackend() / gpubackend.NewBackend()
-    app, err := handle.render(() => <View/>, {title: "GoX", width: 800, height: 600})
+    _, err := handle.render(() => <View/>, app.WindowConfig{Title: "GoX", Width: 800, Height: 600})
     if err != nil { panic(err) }
-    app.run()
+    if err := handle.run(); err != nil { panic(err) }
 }
 ```
 
 - `app.use(backend)` 注入后端实例，返回 `*Handle`。
-- `handle.render(build, cfg)` 在根 Owner 下建树并接线响应式；`cfg` 写裸对象字面量，编译器按参数期望类型补全为 `app.WindowConfig`。
-- `app.run()` 启动宿主主循环。
+- `handle.render(build, cfg)` 在根 Owner 下建树并接线响应式；`cfg` 显式使用 `app.WindowConfig`。
+- `handle.run()` 启动 Host 主循环，返回后按需调用 `handle.close()` 释放资源。
 
-小写方法名（`use`/`render`/`run`）由编译器按 import 来源还原真实大小写；构造函数写大写（`NewBackend`）原样保留。
+小写方法名（`use`/`render`/`run`）由编译器按 import 来源还原真实大小写；构造函数写大写（`NewBackend`）原样保留。Web 后端的完整 WASM 运行步骤见[快速开始](/guide/start/getting-started#在浏览器运行-web-示例)。
+
+### Rust 后端：使用预编译产物
+
+正式用户无需安装 Rust 或执行 `cargo build`。checkout 后端仓库后运行：
+
+```bash
+git clone https://github.com/gox-projects/gox-backend.git
+cd gox-backend
+bash scripts/install-rust-prebuilt.sh
+```
+
+脚本默认自动选择最新正式 `rust-v*` Release，校验 SHA256 并安装到 cgo 所需目录；可用 `GX_RUST_VERSION=rust-vX.Y.Z` 固定版本。Linux 仍需 GTK3、C 编译器和 pkg-config。业务项目通过 `go get github.com/gox-projects/gox-backend/rust/go@latest` 获取 Go Adapter，并按该模块 README 配置预编译静态库。
 
 ## 无头后端
 

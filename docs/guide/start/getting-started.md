@@ -30,7 +30,14 @@ cd myapp
 gox run main.gx
 ```
 
-`gox init` 生成 `go.mod`（自动声明自有运行时依赖 `github.com/robertpanvip/gox-core`）和最小 `main.gx`；`gox run` 转译后直接 `go run`，产物放临时目录、不污染源码树。第三方依赖照常 `go get`；升级自有运行时用 `gox mod upgrade vX.Y.Z`。
+`gox init` 生成 `go.mod` 和最小 `main.gx`，并通过 Go 模块代理查询**最新已发布运行时**写入依赖；`gox run` 转译后直接 `go run`，产物放临时目录、不污染源码树。第三方依赖照常 `go get`。需要固定或升级运行时时显式指定版本：
+
+```bash
+gox mod upgrade            # 升级到当前最新已发布运行时
+gox mod upgrade v0.5.0     # 固定到指定版本
+```
+
+如果本机有多个 Go 版本，请确保 `go version` 为 1.27 或更高；自动下载工具链时不要设置 `GOTOOLCHAIN=local`。
 
 ## 你的第一个响应式组件
 
@@ -43,30 +50,71 @@ import (
   web "github.com/gox-projects/gox-backend/web"
 )
 
-func Counter() *scene.Instance {
+func Counter(props scene.Props) *scene.Instance {
   sig count = 0
-  return <button onClick={() => count++}>
+  inc := func() { count = count + 1 }
+  return <button onClick={inc}>
     点击 {count} 次
   </button>
 }
 
 func main() {
   handle := app.use(web.NewBackend())
-  app, err := handle.render(() => <Counter/>, {title: "Gox", width: 800})
+  _, err := handle.render(
+    () => <Counter/>,
+    app.WindowConfig{Title: "Gox", Width: 800, Height: 600},
+  )
   if err != nil { panic(err) }
-  app.run()
+  if err := handle.run(); err != nil { panic(err) }
 }
 ```
 
-`sig count = 0` 声明一个响应式信号；`count++` 更新它，`count` 读取它（读写都写普通变量形式，编译器自动补全信号调用）。JSX 里 `{count}` 把信号作为动态子节点插值。
+`sig count = 0` 声明响应式信号。读取写 `count`，更新写 `count = count + 1`；不要写 `count++` 或 `count()++`，当前编译器会生成对函数返回值的非法赋值。JSX 组件需要声明 `props scene.Props` 参数，事件使用普通函数值。
 
-三行入口是各后端统一的装配形态：
+入口统一为「注入后端 → render 建树 → run 主循环」：
 
-- `app.use(web.NewBackend())` 注入后端（web / rust / gpui 实现同一 `Backend` 接口，换一行 import 即可切换），返回 `*Handle`，再由 `handle.render(...)` 建树。
-- `handle.render(() => <Counter/>, cfg)` 收「建树函数」而非已建好的树——在根 Owner 下建树并自动接线响应式，无需手动绑定，sig 变化即精确更新场景树。
-- `app.run()` 启动宿主主循环。
+- `app.use(web.NewBackend())` 注入后端并返回 `*Handle`。
+- `handle.render(build, cfg)` 收建树函数而非已建好的树，在根 Owner 下建树并接线响应式。
+- `handle.run()` 启动 Host 主循环；不要再调用 `app.run()` 或 `app.close()`。当前窗口由 Host 驱动，`Window.Run()` 不再是应用启动入口。
 
-源码里函数/方法名写小写（`use`、`render`、`run`）时编译器按 import 来源还原真实大小写；构造函数写大写（`web.NewBackend()`）则原样保留。窗口配置 `{title: "Gox", width: 800}` 写裸对象字面量——编译器按 `render` 的参数期望类型自动补全为 `app.WindowConfig{Title: "Gox", Width: 800}`，字段名同步转大写。
+窗口配置使用显式 `app.WindowConfig{...}`。裸对象字面量的窗口配置自动补全**尚未实现**，不要依赖 `{title: "Gox"}` 写法。
+
+### 在浏览器运行 Web 示例
+
+Web 后端运行在 `js/wasm`，直接执行 `gox run main.gx` 只会按本机平台构建，不会打开网页。先安装后端依赖：
+
+```bash
+go get github.com/gox-projects/gox-backend/web@latest
+```
+
+把上面的组件代码保存为 `main.gx`，然后在项目目录创建 `index.html`：
+
+```html
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Gox Web</title></head>
+  <body>
+    <div id="app"></div>
+    <script src="wasm_exec.js"></script>
+    <script>
+      const go = new Go();
+      WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject)
+        .then((result) => go.run(result.instance));
+    </script>
+  </body>
+</html>
+```
+
+构建并启动本地服务器：
+
+```bash
+gox build main.gx
+GOOS=js GOARCH=wasm go build -o main.wasm .
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
+python3 -m http.server 8080
+```
+
+打开 http://localhost:8080 。页面应显示按钮，每次点击计数加一。`#app` 是 Web 后端默认挂载容器；需要换容器时使用 `web.NewBackendWithSelector("#root")`。不要用 `file://` 直接打开 HTML，浏览器无法通过 `fetch` 加载 WASM。
 
 ## 编译产物
 

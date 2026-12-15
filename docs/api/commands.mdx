@@ -11,7 +11,9 @@ curl -fsSL https://raw.githubusercontent.com/robertpanvip/gox-core/main/scripts/
 # Go 原生安装
 go install github.com/robertpanvip/gox-core/cmd/gox@latest
 
-# 升级项目自有运行时依赖
+# 升级到当前最新已发布运行时（省略版本号时自动查询）
+gox mod upgrade
+# 固定到指定版本
 gox mod upgrade vX.Y.Z
 ```
 
@@ -23,7 +25,11 @@ gox mod upgrade vX.Y.Z
 gox init myapp
 ```
 
-第三方依赖照常 `go get`。
+未指定 `-runtime` 时，CLI 通过 Go 模块代理查询最新已发布运行时；可用 `-runtime vX.Y.Z` 固定版本。第三方依赖照常 `go get`。
+
+```bash
+gox init myapp -runtime v0.5.0
+```
 
 ## gox run
 
@@ -52,8 +58,9 @@ gox dist . -out ./dist
 
 ## gox mod upgrade
 
-升级项目声明的自有运行时依赖版本。
+升级项目声明的自有运行时依赖版本。省略版本号时查询并升级到当前最新已发布版本；指定版本则固定到该版本。
 
 ```bash
+gox mod upgrade
 gox mod upgrade vX.Y.Z
 ```

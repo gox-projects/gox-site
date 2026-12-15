@@ -92,25 +92,28 @@ const gxSample = [
   '  web "github.com/gox-projects/gox-backend/web"',
   ')',
   '',
-  'func Counter() *scene.Instance {',
+  'func Counter(props scene.Props) *scene.Instance {',
   '  sig count = 0',
-  '  return <button onClick={() => count++}>',
+  '  inc := func() { count = count + 1 }',
+  '  return <button onClick={inc}>',
   '    点击 {count} 次',
   '  </button>',
   '}',
   '',
   'func main() {',
   '  handle := app.use(web.NewBackend())',
-  '  app, err := handle.render(() => <Counter/>, {title: "Gox", width: 800})',
+  '  _, err := handle.render(() => <Counter/>,',
+  '    app.WindowConfig{Title: "Gox", Width: 800, Height: 600})',
   '  if err != nil { panic(err) }',
-  '  app.run()',
+  '  if err := handle.run(); err != nil { panic(err) }',
   '}',
 ].join('\n');
 
 const goSample = [
   '// 由 gox 转译生成，可读、可 go build',
-  'func Counter() *scene.Instance {',
+  'func Counter(props scene.Props) *scene.Instance {',
   '  count := signal.New(0)',
+  '  inc := func() { count(count()+1) }',
   '  return scene.Render(scene.Template{',
   '    Ops: []scene.Op{',
   '      {Code: scene.OpElem, Arg: "button"},',
@@ -118,7 +121,7 @@ const goSample = [
   '      {Code: scene.OpDynChild, Slot: 1},',
   '      {Code: scene.OpClose},',
   '    }, N: 2,',
-  '  }, func() any { return func() { count(count()+1) } },',
+  '  }, func() any { return inc },',
   '     func() any { return count() })',
   '}',
 ].join('\n');
@@ -300,7 +303,7 @@ export default function HomePage() {
             <div className="gx-head">
               <span className="gx-eyebrow">ARCHITECTURE</span>
               <h2 className="gx-h2">三仓协作，<span className="gx-grad">边界清晰</span></h2>
-              <p className="gx-lead">语言核心、渲染后端、示例工具彼此相邻放置，通过相对路径 replace 互相引用。</p>
+              <p className="gx-lead">语言核心、渲染后端、示例工具独立发布；安装使用 Go 模块代理，源码联调时才用 go.work 引用本地仓库。</p>
             </div>
           </Reveal>
           <div className="gx-repo-grid">

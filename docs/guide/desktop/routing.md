@@ -48,29 +48,41 @@ func User(r *router.Router) *scene.Instance {
 
 ## 多窗口
 
-`app.Handle` 通过其 `Host()` 暴露多窗口能力：一个后端实例可创建多扇窗口，每扇独立 Open → Draw → Run → Close。
+`app.Handle` 通过 `Host()` 暴露多窗口能力。第一扇窗口由 `handle.render` 创建；额外窗口先用同一个后端实例调用 `NewWindow`，再交给 `host.OpenWindow` 纳入 Host 管理。
 
 ```go
-handle := app.use(backend)
+handle := app.use(web.NewBackend())
 host := handle.Host()
 
-// 第一扇窗口（由 handle.render 建树）
-app1, err := handle.render(() => <MainView/>, {title: "主窗口", width: 800, height: 600})
+mainWin, err := handle.render(
+    () => <MainView/>,
+    app.WindowConfig{Title: "主窗口", Width: 800, Height: 600},
+)
+if err != nil { panic(err) }
 
-// 额外窗口：通过 Host 用同一后端再开
-win2, err := host.OpenBackendWindow(app.WindowConfig{Title: "副窗口", Width: 400, Height: 300})
+win, err := backend.NewWindow(app.WindowConfig{Title: "副窗口", Width: 400, Height: 300})
+if err != nil { panic(err) }
+second, err := host.OpenWindow(
+    app.WindowConfig{Title: "副窗口", Width: 400, Height: 300},
+    win,
+)
+if err != nil { panic(err) }
+
+if err := handle.run(); err != nil { panic(err) }
 ```
+
+`OpenBackendWindow` 是旧注册表便利接口，不会自动复用 `app.use` 注入的实例；新代码使用上面的 `NewWindow + OpenWindow` 组合。是否支持多窗口由后端能力决定，Rust/GPUI 等后端可能明确声明 `MultiWindow=false`。
 
 Host 多窗口 API（`gox-core/runtime/app/host.go`）：
 
 | 方法 | 作用 |
 |---|---|
 | `OpenWindow(cfg, win)` | 用给定 `Window` 实例开一扇窗 |
-| `OpenBackendWindow(cfg)` | 用已注入后端开一扇窗（后端 `NewWindow` 每窗调用一次） |
+| `OpenBackendWindow(cfg)` | 旧注册表接口：按 `cfg.Backend` 查找已注册工厂，不复用 `Use` 注入实例 |
 | `CloseWindow(app)` | 关闭指定窗口 |
 | `Windows()` | 列出当前所有 `*App` 窗口 |
-| `WindowOf(app)` / `Run()` / `Close()` | 取窗口实现 / 启动主循环 / 关闭全部 |
+| `WindowOf(app)` / `Run()` / `Close()` | 取窗口实现 / 启动 Host 主循环 / 关闭全部 |
 
-`Backend.NewWindow(cfg)` 在每扇窗口创建时调用一次，后端可据此为每窗分配独立资源。Web 后端用 `NewBackendWithSelector` 为每窗指定 DOM 容器。
+`Backend.NewWindow(cfg)` 在每扇窗口创建时调用一次，后端可据此为每窗分配独立资源。Web 后端用 `NewBackendWithSelector` 为每窗指定 DOM 容器。`host.OpenWindow` 要求窗口实现 `app.HostedWindow`，由 Host 轮询驱动，而不是窗口自行运行事件循环。
 
 > 路由完整说明见 [gox-core ROUTER.md](https://github.com/robertpanvip/gox-core/blob/main/docs/ROUTER.md)。

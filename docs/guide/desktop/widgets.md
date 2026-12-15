@@ -19,30 +19,30 @@
 
 ## 使用方式
 
-组件接受结构体 Props，直接以 JSX 属性传入；缺失字段由编译器按默认值补全：
+预制组件使用强类型结构体 Props。**当前 `.gx` 中直接写 `<widgets.button .../>` 还不能用**：通用 JSX 属性降级按 `scene.Props` 处理，而 `widgets.Button` 需要 `widgets.ButtonProps`；在 `.gx` 中直接调用 `signal.New` 也会被 `no-raw-signal-api` 语义检查拒绝。因此目前没有一份能通过默认 `gox build` 的 GX 组件示例。
+
+当前可运行方式是：
+
+1. 在 Go 文件中使用 `signal.New(...)` 构造 `widgets.*Props` 并调用组件函数。
+2. 将返回的 `*scene.Instance` 接入场景树，或直接参考 [gox-core/showcase](https://github.com/robertpanvip/gox-core/blob/main/showcase/showcase.go) 的完整组件装配。
+3. 等 GX 编译器支持专用 Props 构造与语法糖后，再使用声明式组件写法。
+
+Props 形状示例（**Go 代码，不是 `.gx`**）：
 
 ```go
-package main
-
-import (
-    scene "github.com/robertpanvip/gox-core/runtime/scene"
-    . "github.com/robertpanvip/gox-core/widgets"
-)
-
-func Demo() *scene.Instance {
-    sig name = "GoX"
-    return <div style={{padding: 24, gap: 12}}>
-        <Button title="点击我" onClick={() => println(name())}/>
-        <Input value={name} placeholder="输入名字"/>
-        <Card title="卡片">
-            <Badge text="new"/>
-        </Card>
-    </div>
-}
+button := widgets.Button(widgets.ButtonProps{
+    Label: signal.New("点击我"),
+    Variant: signal.New("primary"),
+    Width: signal.New(""),
+    Height: signal.New(""),
+    Icon: signal.New(""),
+    OnClick: scene.Handler(func(scene.EventContext) { /* ... */ }),
+})
 ```
 
-- `sig` 字段（如 `Input.value`）传响应式信号，值变化即精确更新对应视图，不重建整棵树。
-- 普通值字段的默认值：≤5 个在调用点内联，>5 个集中到 `genD<Type>` 函数 + bitmask，避免生成代码膨胀。
+- 按钮文字字段是 `Label`，徽章文字字段也是 `Label`；不要凭组件显示名称猜测字段。
+- 响应式 Props 字段类型是 `signal.Signal[T]`，值变化会精确更新对应视图。
+- 上面代码需要放在手写 `.go` 文件中；复制到 `.gx` 会因 JSX/信号 API 限制而失败。
 
 ## 苹果主题
 

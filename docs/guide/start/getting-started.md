@@ -41,6 +41,14 @@ gox mod upgrade v0.5.0     # 固定到指定版本
 
 ## 你的第一个响应式组件
 
+下面的组件使用 Web 后端。先安装后端模块，**不需要配置 `replace`**：
+
+```bash
+go get github.com/gox-projects/gox-backend/web@latest
+```
+
+然后将下面代码保存为 `main.gx`：
+
 ```go
 package main
 
@@ -79,9 +87,11 @@ func main() {
 
 窗口配置使用裸对象字面量 `{title: "Gox", width: 800}`。编译器根据 `handle.render` 的第二个参数推断期望类型，自动补全为 `app.WindowConfig{Title: "Gox", Width: 800}`，字段名同步转换为导出名。
 
+> Web 后端在原生平台（直接 `gox run main.gx`）使用内存 DOM 驱动，不会弹出可见窗口；它适合无头测试。要看到并点击真实页面，请按下一节编译为 WASM 在浏览器运行。桌面原生窗口请使用 [Rust 后端](/guide/desktop/backends#rust-后端使用预编译产物)。
+
 ### 在浏览器运行 Web 示例
 
-Web 后端运行在 `js/wasm`，直接执行 `gox run main.gx` 只会按本机平台构建，不会打开网页。先安装后端依赖：
+Web 后端运行在 `js/wasm`，直接执行 `gox run main.gx` 只会按本机平台构建，不会打开网页。如果尚未安装后端依赖：
 
 ```bash
 go get github.com/gox-projects/gox-backend/web@latest

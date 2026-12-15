@@ -51,14 +51,14 @@ func View() *scene.Instance {
 
 func main() {
     handle := app.use(web.NewBackend())   // 换这里：skia.NewBackend() / rustbackend.NewBackend() / gpubackend.NewBackend()
-    _, err := handle.render(() => <View/>, app.WindowConfig{Title: "GoX", Width: 800, Height: 600})
+    _, err := handle.render(() => <View/>, {title: "GoX", width: 800, height: 600})
     if err != nil { panic(err) }
     if err := handle.run(); err != nil { panic(err) }
 }
 ```
 
 - `app.use(backend)` 注入后端实例，返回 `*Handle`。
-- `handle.render(build, cfg)` 在根 Owner 下建树并接线响应式；`cfg` 显式使用 `app.WindowConfig`。
+- `handle.render(build, cfg)` 在根 Owner 下建树并接线响应式；`cfg` 可写裸对象，编译器自动补全为 `app.WindowConfig`。
 - `handle.run()` 启动 Host 主循环，返回后按需调用 `handle.close()` 释放资源。
 
 小写方法名（`use`/`render`/`run`）由编译器按 import 来源还原真实大小写；构造函数写大写（`NewBackend`）原样保留。Web 后端的完整 WASM 运行步骤见[快速开始](/guide/start/getting-started#在浏览器运行-web-示例)。

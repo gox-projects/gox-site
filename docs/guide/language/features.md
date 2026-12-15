@@ -111,7 +111,7 @@ if err := handle.run(); err != nil { panic(err) }
 ```
 
 - 无外部后端依赖时可用 `app.HeadlessBackend()`，把场景树绘到 stdout，便于沙箱/CI 跑通。
-- `handle.render` 的 `cfg` 显式使用 `app.WindowConfig`；窗口配置的裸对象自动补全尚未实现。
+- `handle.render` 的 `cfg` 支持裸对象字面量，编译器按参数期望类型补全为 `app.WindowConfig`，字段名同步转大写。
 - 主循环使用 `handle.run()`，由 Host 轮询事件与调度绘制；不要用 `app.run()` 启动当前后端。
 - 旧入口 `app.open(cfg)` 仍兼容，新代码统一用 `app.use`。
 - 无参数 JSX 组件使用 `func Name() *scene.Instance`，调用写 `<Name/>`；Signal 更新写 `n = n + 1`，不要写 `n++`。

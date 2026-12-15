@@ -103,7 +103,7 @@ const gxSample = [
   'func main() {',
   '  handle := app.use(web.NewBackend())',
   '  _, err := handle.render(() => <Counter/>,',
-  '    app.WindowConfig{Title: "Gox", Width: 800, Height: 600})',
+  '    {title: "Gox", width: 800, height: 600})',
   '  if err != nil { panic(err) }',
   '  if err := handle.run(); err != nil { panic(err) }',
   '}',

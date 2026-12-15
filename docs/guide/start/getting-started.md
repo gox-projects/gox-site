@@ -62,7 +62,7 @@ func main() {
   handle := app.use(web.NewBackend())
   _, err := handle.render(
     () => <Counter/>,
-    app.WindowConfig{Title: "Gox", Width: 800, Height: 600},
+    {title: "Gox", width: 800, height: 600},
   )
   if err != nil { panic(err) }
   if err := handle.run(); err != nil { panic(err) }
@@ -77,7 +77,7 @@ func main() {
 - `handle.render(build, cfg)` 收建树函数而非已建好的树，在根 Owner 下建树并接线响应式。
 - `handle.run()` 启动 Host 主循环；不要再调用 `app.run()` 或 `app.close()`。当前窗口由 Host 驱动，`Window.Run()` 不再是应用启动入口。
 
-窗口配置使用显式 `app.WindowConfig{...}`。裸对象字面量的窗口配置自动补全**尚未实现**，不要依赖 `{title: "Gox"}` 写法。
+窗口配置使用裸对象字面量 `{title: "Gox", width: 800}`。编译器根据 `handle.render` 的第二个参数推断期望类型，自动补全为 `app.WindowConfig{Title: "Gox", Width: 800}`，字段名同步转换为导出名。
 
 ### 在浏览器运行 Web 示例
 

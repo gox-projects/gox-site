@@ -58,10 +58,19 @@ import (
   web "github.com/gox-projects/gox-backend/web"
 )
 
-func Counter() *scene.Instance {
+func Button() *scene.Instance {
   sig count = 0
   inc := func() { count = count + 1 }
-  return <button onClick={inc}>
+  return <button
+    onClick={inc}
+    padding="10px 18px"
+    borderRadius="8"
+    bg="#2563eb"
+    color="#ffffff"
+    fontSize="14"
+    weight="600"
+    cursor="pointer"
+  >
     点击 {count} 次
   </button>
 }
@@ -69,7 +78,7 @@ func Counter() *scene.Instance {
 func main() {
   handle := app.use(web.NewBackend())
   _, err := handle.render(
-    () => <Counter/>,
+    () => <Button/>,
     {title: "Gox", width: 800, height: 600},
   )
   if err != nil { panic(err) }
@@ -77,7 +86,7 @@ func main() {
 }
 ```
 
-`sig count = 0` 声明响应式信号。读取写 `count`，更新写 `count = count + 1`；不要写 `count++` 或 `count()++`，当前编译器会生成对函数返回值的非法赋值。无状态或无外部输入的组件直接声明 `func Counter() *scene.Instance`，调用写 `<Counter/>`，编译器生成 `Counter()`，不需要 `scene.Props` 参数。事件使用普通函数值。
+`sig count = 0` 声明响应式信号。读取写 `count`，更新写 `count = count + 1`；不要写 `count++` 或 `count()++`，当前编译器会生成对函数返回值的非法赋值。无状态或无外部输入的组件直接声明 `func Button() *scene.Instance`，调用写 `<Button/>`，编译器生成 `Button()`，不需要 `scene.Props` 参数。组件内部的小写 `<button>` 是原生节点，大写 `<Button/>` 是自定义组件。事件使用普通函数值。
 
 入口统一为「注入后端 → render 建树 → run 主循环」：
 

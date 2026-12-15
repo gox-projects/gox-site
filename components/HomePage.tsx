@@ -92,7 +92,7 @@ const gxSample = [
   '  web "github.com/gox-projects/gox-backend/web"',
   ')',
   '',
-  'func Counter(props scene.Props) *scene.Instance {',
+  'func Counter() *scene.Instance {',
   '  sig count = 0',
   '  inc := func() { count = count + 1 }',
   '  return <button onClick={inc}>',
@@ -111,8 +111,8 @@ const gxSample = [
 
 const goSample = [
   '// 由 gox 转译生成，可读、可 go build',
-  'func Counter(props scene.Props) *scene.Instance {',
-  '  count := signal.New(0)',
+  'func p_Counter() *scene.Instance {',
+  '  var count = signal.New(0)',
   '  inc := func() { count(count()+1) }',
   '  return scene.Render(scene.Template{',
   '    Ops: []scene.Op{',

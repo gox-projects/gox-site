@@ -45,7 +45,7 @@ import (
     // gpui    "github.com/gox-projects/gox-backend-gpui/go"
 )
 
-func View(props scene.Props) *scene.Instance {
+func View() *scene.Instance {
     return <button onClick={() => println("hi")}>点击</button>
 }
 

@@ -63,7 +63,18 @@ Signal.effect(() => println(`count = ${count}`))
 
 ## 组件与 Props
 
-组件 Props 用结构体声明，`sig` 字段表达响应式属性：
+不需要外部输入的组件使用无参数静态写法，编译器直接生成 `Name()`：
+
+```go
+func Counter() *scene.Instance {
+  sig count = 0
+  return <button onClick={() => count = count + 1}>{count}</button>
+}
+
+_ = <Counter/>
+```
+
+需要传参的组件 Props 用结构体声明，`sig` 字段表达响应式属性：
 
 ```go
 import scene "github.com/robertpanvip/gox-core/runtime/scene"
@@ -103,6 +114,6 @@ if err := handle.run(); err != nil { panic(err) }
 - `handle.render` 的 `cfg` 显式使用 `app.WindowConfig`；窗口配置的裸对象自动补全尚未实现。
 - 主循环使用 `handle.run()`，由 Host 轮询事件与调度绘制；不要用 `app.run()` 启动当前后端。
 - 旧入口 `app.open(cfg)` 仍兼容，新代码统一用 `app.use`。
-- JSX 组件签名使用 `func Name(props scene.Props) *scene.Instance`；Signal 更新写 `n = n + 1`，不要写 `n++`。
+- 无参数 JSX 组件使用 `func Name() *scene.Instance`，调用写 `<Name/>`；Signal 更新写 `n = n + 1`，不要写 `n++`。
 
 > 完整语言规范见 [gox-core 语言规范](https://github.com/robertpanvip/gox-core/blob/main/docs/language-spec.md)。

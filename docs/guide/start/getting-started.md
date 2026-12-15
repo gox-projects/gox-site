@@ -50,7 +50,7 @@ import (
   web "github.com/gox-projects/gox-backend/web"
 )
 
-func Counter(props scene.Props) *scene.Instance {
+func Counter() *scene.Instance {
   sig count = 0
   inc := func() { count = count + 1 }
   return <button onClick={inc}>
@@ -69,7 +69,7 @@ func main() {
 }
 ```
 
-`sig count = 0` 声明响应式信号。读取写 `count`，更新写 `count = count + 1`；不要写 `count++` 或 `count()++`，当前编译器会生成对函数返回值的非法赋值。JSX 组件需要声明 `props scene.Props` 参数，事件使用普通函数值。
+`sig count = 0` 声明响应式信号。读取写 `count`，更新写 `count = count + 1`；不要写 `count++` 或 `count()++`，当前编译器会生成对函数返回值的非法赋值。无状态或无外部输入的组件直接声明 `func Counter() *scene.Instance`，调用写 `<Counter/>`，编译器生成 `Counter()`，不需要 `scene.Props` 参数。事件使用普通函数值。
 
 入口统一为「注入后端 → render 建树 → run 主循环」：
 
